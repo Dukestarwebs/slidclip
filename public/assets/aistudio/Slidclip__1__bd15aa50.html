@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slidclip</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<style>
+:root{--bg:#F4F7FC;--panel:#FFFFFF;--line:#DCE3F0;--sel:#EAF1FF;--ink:#0F1B33;--mut:#5B6784;--acc:#2563EB;--acc2:#1D4ED8;--soft:#BFD6FF;--sh:0 1px 2px rgba(15,27,51,.05),0 10px 28px rgba(15,27,51,.06);--ring:0 0 0 3px rgba(37,99,235,.22);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{height:100%}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit;transition:background .15s,box-shadow .15s,transform .1s,color .15s,border-color .15s}
+button:focus-visible{outline:none;box-shadow:var(--ring)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+#app{height:100%;display:flex;flex-direction:column;gap:12px;padding:12px;min-width:980px}
+.top{height:60px;flex:none;display:flex;align-items:center;gap:20px;padding:0 12px 0 20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.pname{border:1px solid transparent;background:transparent;color:var(--mut);font:inherit;width:220px;padding:7px 10px;border-radius:8px;transition:background .15s,border-color .15s}
+.pname:hover{background:var(--bg)}
+.pname:focus{outline:none;background:var(--panel);border-color:var(--acc);box-shadow:var(--ring);color:var(--ink)}
+.grow{flex:1}
+.seg{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;border-radius:9px;padding:7px 14px;background:transparent;color:var(--mut);font-weight:500;font-size:13px}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(15,27,51,.12)}
+.primary{border:0;border-radius:12px;padding:11px 20px;background:var(--acc);color:#fff;font-weight:600;min-width:132px;box-shadow:0 4px 14px rgba(37,99,235,.32)}
+.primary:hover{background:var(--acc2)}
+.primary:active{transform:scale(.98)}
+.primary:disabled{opacity:.75;cursor:progress;transform:none}
+.ghost{border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--panel);font-weight:500;font-size:13px}
+.ghost:hover{background:var(--sel);border-color:var(--soft)}
+.mid{flex:1;display:flex;gap:12px;min-height:0}
+.left,.right{flex:none;display:flex;flex-direction:column;gap:14px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.left{width:280px}
+.right{width:340px}
+.lhead{display:flex;align-items:center;justify-content:space-between;font:600 16px 'Space Grotesk',sans-serif;letter-spacing:-.01em}
+#list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;margin:0 -4px;padding:2px 4px}
+.card{display:flex;gap:12px;padding:8px;border-radius:12px;border:1px solid transparent;cursor:pointer;transition:background .15s,box-shadow .15s}
+.card:hover{background:var(--bg)}
+.card.on{background:var(--sel);border-color:var(--acc);box-shadow:var(--ring)}
+.thumb{width:96px;height:54px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.thumb canvas{display:block}
+.meta{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.meta b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{color:var(--mut);font-size:12px}
+.stage{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:8px 4px}
+.cvwrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#cv{max-width:100%;max-height:100%;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:0 2px 4px rgba(15,27,51,.04),0 20px 50px rgba(15,27,51,.10)}
+.tr{width:100%;max-width:756px;display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:999px;box-shadow:var(--sh)}
+#play{width:40px;height:40px;border:0;border-radius:20px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+#play:hover{background:var(--acc)}
+#play:active{transform:scale(.94)}
+#time{color:var(--mut);font:13px 'JetBrains Mono',monospace;white-space:nowrap}
+#scr{flex:1;accent-color:var(--acc)}
+.tabs{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--mut);padding:7px 0;border-radius:9px;font-weight:500;font-size:13px}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(15,27,51,.12)}
+.pane{flex:1;min-height:0;display:none;flex-direction:column;gap:12px;overflow-y:auto}
+.pane.on{display:flex}
+textarea,input[type=text],input[type=number],select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 12px;font:inherit;transition:border-color .15s,box-shadow .15s,background .15s}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--panel);box-shadow:var(--ring)}
+#code{flex:1;min-height:160px;font:12px/1.7 'JetBrains Mono',monospace;color:#26324D;resize:none;border-radius:12px;padding:14px;white-space:pre;tab-size:2}
+#err{color:#B42318;font-size:12px;min-height:16px}
+.row{display:flex;gap:10px}
+.fld{flex:1;display:flex;flex-direction:column;gap:5px}
+.fld label{color:var(--mut);font-size:11px;font-weight:500;letter-spacing:.02em}
+.wide{border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--panel);font-weight:500}
+.wide:hover{background:var(--sel);border-color:var(--soft)}
+.wide:active{transform:scale(.99)}
+.note{color:var(--mut);font-size:12px;line-height:1.5;margin:0}
+.tl{height:232px;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.lab{width:80px;flex:none;display:flex;flex-direction:column;gap:8px;color:var(--mut);font-size:12px;font-weight:500}
+.lab div{display:flex;align-items:center}
+#tls{flex:1;overflow-x:auto;overflow-y:hidden}
+#tli{position:relative;display:flex;flex-direction:column;gap:8px;min-width:100%;cursor:pointer}
+#ruler{position:relative;height:16px;color:var(--mut);font:11px 'JetBrains Mono',monospace}
+#ruler::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--pps,40px))}
+#ruler span{position:absolute;top:0;padding-left:4px}
+#clips{position:relative;height:52px}
+.clip{position:absolute;top:2px;height:48px;border-radius:10px;background:var(--sel);padding:0 14px;display:flex;align-items:center;font-weight:500;white-space:nowrap;overflow:hidden;border:1px solid transparent;transition:background .15s}
+.clip:hover{background:#DCE8FF}
+.clip.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.aud{height:40px;display:flex;align-items:center;border-radius:10px;background:#E3EEFF;padding:0 14px;color:var(--mut);font-size:12px;width:100%}
+#ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--acc);pointer-events:none}
+#ph::before{content:'';position:absolute;top:0;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+#toast{position:fixed;left:50%;bottom:274px;transform:translateX(-50%) translateY(6px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:70vw;box-shadow:0 10px 30px rgba(15,27,51,.25)}
+#toast.on{opacity:1;transform:translateX(-50%)}
+
+.ghost:disabled{opacity:.45;cursor:default}
+.ghost:disabled:hover{background:var(--panel);border-color:var(--line)}
+.card.over{box-shadow:0 -3px 0 var(--acc)}
+.tools{display:flex;align-items:center;gap:8px;flex:none}
+.sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.zl{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;font-weight:500}
+.zl input{width:120px;accent-color:var(--acc)}
+.tlb{flex:1;display:flex;min-height:0}
+.rz{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:ew-resize;border-radius:0 10px 10px 0}
+.rz:hover{background:rgba(37,99,235,.28)}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+<div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="5" width="16" height="18" rx="3" fill="#2563EB"/><rect x="10" y="9" width="16" height="14" rx="3" fill="none" stroke="#0F1B33" stroke-width="2"/></svg>Slidclip</div>
+<input id="title" class="pname" type="text" value="Rivers of Uganda" aria-label="Project name">
+<span class="grow"></span>
+<div class="seg" id="seg">
+<button data-r="16:9" class="on">16:9 YouTube</button><button data-r="9:16">9:16 TikTok</button><button data-r="1:1">1:1</button><button data-r="Custom">Custom</button>
+</div>
+<button id="exp" class="primary">Export MP4</button>
+</header>
+<main class="mid">
+<aside class="left">
+<div class="lhead">Slides<button id="add" class="ghost">+ Add slide</button></div>
+<div id="list"></div>
+</aside>
+<section class="stage">
+<div class="cvwrap"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<div class="tr">
+<button id="play" aria-label="Play"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="pi" d="M4 2l10 6-10 6z" fill="#fff"/></svg></button>
+<span id="time">00:00 / 00:00</span>
+<input id="scr" type="range" min="0" max="1000" value="0" aria-label="Scrub">
+</div>
+</section>
+<aside class="right">
+<div class="tabs" id="tabs"><button data-t="code" class="on">Code</button><button data-t="set">Settings</button><button data-t="ai">AI</button></div>
+<div class="pane on" id="p-code">
+<textarea id="code" spellcheck="false" aria-label="Slide code"></textarea>
+<div id="err"></div>
+<div class="row">
+<div class="fld"><label for="dur">Duration (s)</label><input id="dur" type="number" min="0.5" step="0.5"></div>
+<div class="fld"><label for="trn">Transition</label><select id="trn"><option value="fade">Fade</option><option value="slide">Slide</option><option value="none">None</option></select></div>
+</div>
+</div>
+<div class="pane" id="p-set">
+<div class="fld"><label for="sname">Slide name</label><input id="sname" type="text"></div>
+<div class="row"><button id="dup" class="wide" style="flex:1">Duplicate slide</button><button id="del" class="wide" style="flex:1">Delete slide</button></div>
+<div class="row">
+<div class="fld"><label for="cw">Custom width</label><input id="cw" type="number" value="1280" min="128" max="3840"></div>
+<div class="fld"><label for="ch">Custom height</label><input id="ch" type="number" value="720" min="128" max="3840"></div>
+</div>
+<div class="fld"><label for="fps">Frame rate</label><select id="fps"><option>24</option><option selected>30</option><option>60</option></select></div>
+<p class="note">Custom size is used when Custom is selected at the top. Export size follows the selected ratio.</p>
+<p class="note"><b>Shortcuts:</b> Space play · S split · ← → step (Shift = 5 s) · Ctrl+Z / Ctrl+Y undo and redo · Ctrl+D duplicate · Delete remove. Drag slides in the list to reorder. Drag a clip’s right edge to trim.</p>
+</div>
+<div class="pane" id="p-ai">
+<div class="fld"><label for="topic">What should this slide show?</label><textarea id="topic" rows="3" placeholder="e.g. A bar chart comparing lake depths"></textarea></div>
+<button id="cp" class="wide">Copy AI prompt</button>
+<div class="fld"><label for="pasted">Paste the code your AI gives you</label><textarea id="pasted" rows="6" spellcheck="false" style="font:12px 'JetBrains Mono',monospace"></textarea></div>
+<button id="addai" class="wide">Add as new slide</button>
+<p class="note">Use any AI you like. Ask it for one slide at a time with the prompt above.</p>
+</div>
+</aside>
+</main>
+<footer class="tl">
+<div class="tools">
+<button id="undo" class="ghost" title="Undo (Ctrl+Z)">Undo</button><button id="redo" class="ghost" title="Redo (Ctrl+Y)">Redo</button><span class="sep"></span>
+<button id="split" class="ghost" title="Split at playhead (S)">Split</button><button id="dup2" class="ghost" title="Duplicate (Ctrl+D)">Duplicate</button><button id="del2" class="ghost" title="Delete (Del)">Delete</button>
+<span class="grow"></span>
+<label class="zl">Zoom<input id="zoom" type="range" min="15" max="120" value="40" aria-label="Timeline zoom"></label>
+</div>
+<div class="tlb">
+<div class="lab"><div style="height:16px"></div><div style="height:52px">Slides</div><div style="height:40px">Audio</div></div>
+<div id="tls"><div id="tli"><div id="ruler"></div><div id="clips"></div><div class="aud">Audio track coming soon</div><div id="ph"></div></div></div>
+</div>
+</footer>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const RAT={'16:9':[1920,1080],'9:16':[1080,1920],'1:1':[1080,1080]};
+let PPS=40;const TR=0.5;
+let ratio='16:9',custom=[1280,720],sel=0,T=0,playing=false,last=0,busy=false,uid=0;
+const STARTER="function draw(ctx, t, w, h) {\n  ctx.fillStyle = '#F4F7FC';\n  ctx.fillRect(0, 0, w, h);\n  ctx.globalAlpha = Math.min(t / 0.6, 1);\n  ctx.fillStyle = '#0F1B33';\n  ctx.textAlign = 'center';\n  ctx.font = '700 ' + h * 0.1 + 'px sans-serif';\n  ctx.fillText('New slide', w / 2, h / 2);\n}";
+const DEF=[
+['Intro',6,'fade',"function draw(ctx, t, w, h) {\n  ctx.fillStyle = '#F4F7FC';\n  ctx.fillRect(0, 0, w, h);\n  ctx.globalAlpha = Math.min(t / 0.8, 1);\n  ctx.fillStyle = '#0F1B33';\n  ctx.textAlign = 'center';\n  ctx.font = '700 ' + h * 0.12 + 'px sans-serif';\n  ctx.fillText('Rivers of Uganda', w / 2, h * 0.5);\n  ctx.fillStyle = '#2563EB';\n  ctx.font = '500 ' + h * 0.045 + 'px sans-serif';\n  ctx.fillText('Geography \u00b7 S3', w / 2, h * 0.6);\n}"],
+['Chart',10,'slide',"function draw(ctx, t, w, h) {\n  ctx.fillStyle = '#FFFFFF';\n  ctx.fillRect(0, 0, w, h);\n  const v = [0.9, 0.6, 0.45, 0.75];\n  const n = ['Nile', 'Kagera', 'Katonga', 'Semliki'];\n  const k = Math.min(t / 1.2, 1);\n  ctx.textAlign = 'center';\n  v.forEach((x, i) => {\n    const bw = w * 0.12, bx = w * 0.2 + i * w * 0.2;\n    const bh = h * 0.6 * x * k;\n    ctx.fillStyle = '#2563EB';\n    ctx.fillRect(bx, h * 0.82 - bh, bw, bh);\n    ctx.fillStyle = '#0F1B33';\n    ctx.font = h * 0.04 + 'px sans-serif';\n    ctx.fillText(n[i], bx + bw / 2, h * 0.88);\n  });\n}"],
+['Map',8,'fade',"function draw(ctx, t, w, h) {\n  ctx.fillStyle = '#DCE8FF';\n  ctx.fillRect(0, 0, w, h);\n  const k = Math.min(t / 3, 1);\n  ctx.strokeStyle = '#2563EB';\n  ctx.lineWidth = h * 0.012;\n  ctx.lineCap = 'round';\n  ctx.beginPath();\n  for (let i = 0; i <= 60 * k; i++) {\n    const u = i / 60;\n    ctx.lineTo(w * (0.15 + 0.7 * u), h * (0.7 - 0.35 * Math.sin(u * Math.PI * 1.5)));\n  }\n  ctx.stroke();\n  ctx.fillStyle = '#0F1B33';\n  ctx.font = '600 ' + h * 0.06 + 'px sans-serif';\n  ctx.textAlign = 'left';\n  ctx.fillText('River Nile', w * 0.08, h * 0.15);\n}"],
+['Outro',8,'none',"function draw(ctx, t, w, h) {\n  ctx.fillStyle = '#2563EB';\n  ctx.fillRect(0, 0, w, h);\n  ctx.fillStyle = '#FFFFFF';\n  ctx.textAlign = 'center';\n  ctx.font = '700 ' + h * 0.1 + 'px sans-serif';\n  ctx.fillText('Thanks for watching', w / 2, h / 2 + Math.sin(t * 2) * h * 0.01);\n}"]
+];
+let slides=DEF.map(([name,dur,tr,code])=>({name,dur,tr,code}));
+
+function compile(s){
+  s.err='';s.f=null;
+  const body=s.code+"\n;return typeof draw==='function'?draw:null;";
+  try{const f=new Function(body)();if(f)s.f=f;else s.err='Define function draw(ctx, t, w, h)';return;}
+  catch(e){
+    if(!(e instanceof EvalError||/eval|unsafe/i.test(e.message))){s.err=e.message;return;}
+  }
+  const id='s'+(++uid);window.__d=window.__d||{};
+  const el=document.createElement('script');
+  el.textContent='try{window.__d["'+id+'"]=(function(){'+s.code+'\n;return typeof draw==="function"?draw:null})()}catch(e){window.__d["'+id+'"]={err:e.message}}';
+  document.head.appendChild(el);el.remove();
+  const r=window.__d[id];
+  if(typeof r==='function')s.f=r;else s.err=(r&&r.err)||'Check the code for a syntax error';
+}
+const total=()=>slides.reduce((a,s)=>a+s.dur,0);
+const dims=()=>ratio==='Custom'?custom:RAT[ratio];
+const fmt=t=>{t=Math.floor(t);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function idxAt(t){let a=0;for(let i=0;i<slides.length;i++){if(t<a+slides[i].dur||i===slides.length-1)return i;a+=slides[i].dur;}return 0;}
+function startOf(i){let a=0;for(let k=0;k<i;k++)a+=slides[k].dur;return a;}
+function drawS(c,s,t,w,h){
+  c.save();c.fillStyle='#fff';c.fillRect(0,0,w,h);
+  try{if(s.f)s.f(c,t+(s.off||0),w,h);}catch(e){s.err=e.message;}
+  c.restore();
+}
+function frame(c,T,w,h){
+  const i=idxAt(T),s=slides[i],t=Math.min(T-startOf(i),s.dur);
+  if(i>0&&s.tr!=='none'&&t<TR){
+    const p=t/TR,pv=slides[i-1];
+    drawS(c,pv,pv.dur,w,h);
+    c.save();
+    if(s.tr==='fade'){c.globalAlpha=p;drawS(c,s,t,w,h);}
+    else{c.translate((1-p)*w,0);c.beginPath();c.rect(0,0,w,h);c.clip();drawS(c,s,t,w,h);}
+    c.restore();
+  }else drawS(c,s,t,w,h);
+}
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500);}
+
+function renderList(){
+  const [W,H]=dims(),sc=Math.min(96/W,54/H);
+  $('#list').innerHTML=slides.map((s,i)=>`<div class="card${i===sel?' on':''}" data-i="${i}" draggable="true"><div class="thumb"><canvas width="${Math.round(W*sc*2)}" height="${Math.round(H*sc*2)}" style="width:${Math.round(W*sc)}px;height:${Math.round(H*sc)}px"></canvas></div><div class="meta"><b>${i+1} \u00b7 ${esc(s.name)}</b><span>${s.dur} s \u00b7 ${s.tr==='none'?'None':s.tr==='fade'?'Fade':'Slide'}</span></div></div>`).join('');
+  document.querySelectorAll('#list canvas').forEach((c,i)=>{
+    const g=c.getContext('2d');g.scale(sc*2,sc*2);drawS(g,slides[i],Math.min(slides[i].dur*0.8,4),W,H);
+  });
+}
+function renderTL(){
+  const tot=total();
+  $('#tli').style.width=Math.max(tot*PPS+40,0)+'px';
+  let r='';const st=PPS>=80?1:PPS>=30?5:10;for(let s=0;s<=Math.floor(tot);s+=st)r+=`<span style="left:${s*PPS}px">${s}s</span>`;
+  $('#ruler').innerHTML=r;$('#ruler').style.setProperty('--pps',PPS+'px');
+  let x=0;
+  $('#clips').innerHTML=slides.map((s,i)=>{const w=s.dur*PPS,h=`<div class="clip${i===sel?' on':''}" style="left:${x}px;width:${w-4}px">${esc(s.name)}<i class="rz" data-i="${i}"></i></div>`;x+=w;return h;}).join('');
+}
+function fillFields(){
+  const s=slides[sel];
+  $('#code').value=s.code;$('#dur').value=s.dur;$('#trn').value=s.tr;$('#sname').value=s.name;
+}
+function setSel(i){sel=i;fillFields();renderList();renderTL();$('#err').textContent=slides[sel].err||'';}
+function setT(t,sync){
+  T=Math.max(0,Math.min(total(),t));
+  frame(ctx,T,cv.width,cv.height);
+  $('#time').textContent=fmt(T)+' / '+fmt(total());
+  $('#scr').value=total()?Math.round(T/total()*1000):0;
+  $('#ph').style.left=T*PPS+'px';
+  if(sync){const k=idxAt(T);if(k!==sel)setSel(k);}
+  $('#err').textContent=slides[sel].err||'';
+}
+function setRatio(r){
+  ratio=r;const [W,H]=dims();cv.width=W;cv.height=H;
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
+  renderList();setT(T);
+}
+function setPlaying(p){
+  playing=p;$('#pi').setAttribute('d',p?'M3 2h4v12H3zM9 2h4v12H9z':'M4 2l10 6-10 6z');
+  if(p){if(T>=total())T=0;last=performance.now();requestAnimationFrame(tick);}
+}
+function tick(now){
+  if(!playing)return;
+  T+=(now-last)/1000;last=now;
+  if(T>=total()){setT(total(),true);setPlaying(false);return;}
+  setT(T,true);requestAnimationFrame(tick);
+}
+function addSlide(code,name){
+  commit();const s={name:name||'Slide '+(slides.length+1),dur:5,tr:'fade',code:code||STARTER};
+  compile(s);slides.splice(sel+1,0,s);setSel(sel+1);setT(startOf(sel));
+}
+let deb;
+function later(){clearTimeout(deb);deb=setTimeout(()=>{renderList();renderTL();},300);}
+
+$('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;setSel(i);setT(startOf(i)+Math.min(1,slides[i].dur));});
+$('#tli').addEventListener('click',e=>{if(noClick)return;const x=e.clientX-$('#tli').getBoundingClientRect().left;setT(Math.min(x/PPS,total()-0.001),true);});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRatio(b.dataset.r);});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));});
+$('#play').onclick=()=>{if(!busy)setPlaying(!playing);};
+$('#scr').oninput=e=>{setPlaying(false);setT(e.target.value/1000*total(),true);};
+$('#add').onclick=()=>addSlide();
+$('#code').oninput=e=>{commitSoon();const s=slides[sel];s.code=e.target.value;compile(s);setT(T);later();};
+$('#code').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target,p=t.selectionStart;t.setRangeText('  ',p,t.selectionEnd,'end');t.dispatchEvent(new Event('input'));}});
+$('#dur').onchange=e=>{commit();slides[sel].dur=Math.max(0.5,+e.target.value||5);e.target.value=slides[sel].dur;renderList();renderTL();setT(T);};
+$('#trn').onchange=e=>{commit();slides[sel].tr=e.target.value;renderList();setT(T);};
+$('#sname').oninput=e=>{commitSoon();slides[sel].name=e.target.value||'Slide';later();};
+const even=v=>Math.max(128,Math.min(3840,Math.round((+v||1280)/2)*2));
+$('#cw').onchange=$('#ch').onchange=()=>{custom=[even($('#cw').value),even($('#ch').value)];$('#cw').value=custom[0];$('#ch').value=custom[1];if(ratio==='Custom')setRatio('Custom');};
+function aiPrompt(){
+  return "Write ONE slide for a canvas-based video. Reply with only JavaScript: a single function draw(ctx, t, w, h).\nctx is a 2D canvas context, t is the seconds since this slide began, w and h are the canvas size in pixels.\nRules: size everything relative to w and h so it works in any aspect ratio; paint the whole background yourself; animate using t; no external images, fonts or libraries; no explanations.\nSlide topic: "+($('#topic').value.trim()||'(describe the slide here)');
+}
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(aiPrompt());toast('Prompt copied. Paste it into your AI.');}catch(e){$('#pasted').value=aiPrompt();$('#pasted').select();toast('Copy blocked here. Prompt placed in the box below to copy by hand.');}};
+$('#addai').onclick=()=>{
+  const c=$('#pasted').value.trim().replace(/^```(?:javascript|js)?\s*/i,'').replace(/```\s*$/,'');
+  if(!c){toast('Paste the AI code first');return;}
+  addSlide(c);$('#pasted').value='';
+  document.querySelector('#tabs button[data-t=code]').click();
+  if(slides[sel].err)toast('Added, but the code has an error: '+slides[sel].err);
+};
+
+$('#exp').onclick=async()=>{
+  if(busy)return;
+  if(!window.VideoEncoder||!window.VideoFrame){toast('Export needs Chrome or Edge on a computer');return;}
+  if(!window.Mp4Muxer){toast('The video library did not load. Check your connection and reload.');return;}
+  let dl=null;try{dl=window.claude&&await window.claude.use('downloads');}catch(e){}
+  setPlaying(false);busy=true;const btn=$('#exp');btn.disabled=true;
+  const keep=T,[W,H]=dims(),fps=+$('#fps').value,N=Math.max(1,Math.ceil(total()*fps));
+  try{
+    let cfg=null;
+    for(const codec of['avc1.640032','avc1.4d0032','avc1.42001f']){
+      const c={codec,width:W,height:H,bitrate:Math.round(W*H*fps*0.12),framerate:fps};
+      if((await VideoEncoder.isConfigSupported(c)).supported){cfg=c;break;}
+    }
+    if(!cfg)throw new Error('This browser cannot encode '+W+'\u00d7'+H+' H.264');
+    const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});
+    let failed=null;
+    const enc=new VideoEncoder({output:(ch,m)=>muxer.addVideoChunk(ch,m),error:e=>{failed=e;}});
+    enc.configure(cfg);
+    for(let i=0;i<N;i++){
+      if(failed)throw failed;
+      frame(ctx,Math.min(i/fps,total()-0.0001),W,H);
+      const vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+      enc.encode(vf,{keyFrame:i%(fps*2)===0});vf.close();
+      while(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,4));
+      if(i%6===0){btn.textContent='Exporting '+Math.round(i/N*100)+'%';await new Promise(r=>setTimeout(r));}
+    }
+    await enc.flush();muxer.finalize();
+    const blob=new Blob([muxer.target.buffer],{type:'video/mp4'});
+    const name=($('#title').value.replace(/[^\w\- ]+/g,'').trim()||'slidclip')+'.mp4';
+    if(!dl)toast('Saving files is unavailable here. Open Slidclip inside claude.ai to download.');
+    else{await dl.save({filename:name,data:blob});toast('Video saved');}
+  }catch(e){
+    if(e&&e.code==='declined')toast('Save cancelled');
+    else toast('Export failed: '+(e&&e.message||e));
+  }
+  busy=false;btn.disabled=false;btn.textContent='Export MP4';setT(keep);
+};
+
+
+let hist=[],fut=[],typing=false,tt,noClick=false,dragI=null;
+const snap=()=>JSON.stringify({s:slides.map(({name,dur,tr,code,off})=>({name,dur,tr,code,off})),sel});
+function updTools(){$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;}
+function commit(){hist.push(snap());if(hist.length>100)hist.shift();fut=[];updTools();}
+function commitSoon(){if(!typing){commit();typing=true;}clearTimeout(tt);tt=setTimeout(()=>{typing=false;},900);}
+function restore(str){
+  const o=JSON.parse(str);
+  slides=o.s.map(x=>{const q={...x};compile(q);return q;});
+  sel=Math.min(o.sel,slides.length-1);
+  fillFields();renderList();renderTL();setT(T);updTools();
+}
+function undo(){if(!hist.length)return;fut.push(snap());restore(hist.pop());}
+function redo(){if(!fut.length)return;hist.push(snap());restore(fut.pop());}
+function dupSlide(){commit();const q={...slides[sel],name:slides[sel].name+' copy'};compile(q);slides.splice(sel+1,0,q);setSel(sel+1);setT(startOf(sel));}
+function delSlide(){if(slides.length<2){toast('Keep at least one slide');return;}commit();slides.splice(sel,1);setSel(Math.min(sel,slides.length-1));setT(startOf(sel));}
+function split(){
+  const i=idxAt(T),q=slides[i],t=T-startOf(i);
+  if(t<0.25||q.dur-t<0.25){toast('Move the playhead inside a slide to split it');return;}
+  commit();
+  const b={...q,name:q.name+' B',dur:+(q.dur-t).toFixed(2),off:(q.off||0)+t,tr:'none'};
+  q.dur=+t.toFixed(2);compile(b);slides.splice(i+1,0,b);setSel(i+1);setT(T);
+}
+function moveSlide(a,b){
+  if(a===b)return;commit();
+  const [q]=slides.splice(a,1);slides.splice(b,0,q);sel=b;
+  fillFields();renderList();renderTL();setT(T);
+}
+$('#undo').onclick=undo;$('#redo').onclick=redo;$('#split').onclick=split;
+$('#dup').onclick=$('#dup2').onclick=dupSlide;
+$('#del').onclick=$('#del2').onclick=delSlide;
+$('#zoom').oninput=e=>{PPS=+e.target.value;renderTL();setT(T);};
+$('#list').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c){dragI=+c.dataset.i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(dragI));}});
+$('#list').addEventListener('dragover',e=>{if(dragI===null)return;e.preventDefault();document.querySelectorAll('.card.over').forEach(c=>c.classList.remove('over'));const c=e.target.closest('.card');if(c)c.classList.add('over');});
+$('#list').addEventListener('drop',e=>{e.preventDefault();const c=e.target.closest('.card');const a=dragI;dragI=null;if(c&&a!==null)moveSlide(a,+c.dataset.i);});
+$('#list').addEventListener('dragend',()=>{dragI=null;renderList();});
+$('#tli').addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.rz');if(!h)return;
+  e.preventDefault();const i=+h.dataset.i;sel=i;commit();
+  const x0=e.clientX,d0=slides[i].dur;
+  const mv=ev=>{slides[i].dur=Math.max(0.5,Math.round((d0+(ev.clientX-x0)/PPS)*10)/10);renderTL();$('#dur').value=slides[i].dur;setT(T);};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);noClick=true;setTimeout(()=>{noClick=false;},60);fillFields();renderList();};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);
+});
+document.addEventListener('keydown',e=>{
+  const tg=e.target.tagName;
+  if(/INPUT|TEXTAREA|SELECT/.test(tg))return;
+  const k=e.key.toLowerCase(),m=e.ctrlKey||e.metaKey;
+  if(k===' '&&tg==='BUTTON')return;
+  if(m&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+  else if(m&&k==='y'){e.preventDefault();redo();}
+  else if(m&&k==='d'){e.preventDefault();dupSlide();}
+  else if(m)return;
+  else if(k===' '){e.preventDefault();if(!busy)setPlaying(!playing);}
+  else if(k==='s'){split();}
+  else if(k==='delete'||k==='backspace'){delSlide();}
+  else if(k==='arrowleft'){e.preventDefault();setPlaying(false);setT(T-(e.shiftKey?5:1),true);}
+  else if(k==='arrowright'){e.preventDefault();setPlaying(false);setT(T+(e.shiftKey?5:1),true);}
+  else if(k==='home'){setT(0,true);}
+  else if(k==='end'){setT(total(),true);}
+});
+
+slides.forEach(compile);
+setRatio('16:9');setSel(0);setT(1);updTools();
+</script>
+</body>
+</html>
